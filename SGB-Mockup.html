@@ -1,0 +1,577 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SGB Acadêmico - Portal Educacional</title>
+    
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    
+    <!-- FontAwesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <!-- Leaflet CSS -->
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: #f0f4f8; /* fundo claro e neutro */
+            min-height: 100vh;
+        }
+
+        /* Layout principal */
+        .container {
+            display: flex;
+            min-height: 100vh;
+        }
+
+        /* Sidebar - azul profundo, sério e confiável */
+        .sidebar {
+            width: 280px;
+            background: #0f2b3d; /* azul escuro acinzentado */
+            color: white;
+            padding: 20px;
+            box-shadow: 4px 0 20px rgba(0, 0, 0, 0.08);
+            position: fixed;
+            height: 100vh;
+            overflow-y: auto;
+            z-index: 1000;
+        }
+
+        .logo {
+            text-align: center;
+            padding: 20px 0;
+            border-bottom: 2px solid rgba(255, 255, 255, 0.15);
+            margin-bottom: 30px;
+        }
+
+        .logo i {
+            font-size: 48px;
+            color: #7ab7d4; /* azul claro suave */
+            margin-bottom: 10px;
+        }
+
+        .logo h1 {
+            font-size: 24px;
+            font-weight: 600;
+            color: #eef2f5;
+            letter-spacing: -0.5px;
+        }
+
+        .logo p {
+            font-size: 12px;
+            color: rgba(255, 255, 255, 0.65);
+        }
+
+        .menu-item {
+            padding: 12px 18px;
+            margin: 6px 0;
+            border-radius: 12px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            color: rgba(255, 255, 255, 0.75);
+            font-weight: 500;
+        }
+
+        .menu-item i {
+            font-size: 20px;
+            width: 24px;
+        }
+
+        .menu-item:hover {
+            background: rgba(122, 183, 212, 0.2);
+            color: white;
+        }
+
+        .menu-item.active {
+            background: #2c5a7a; /* azul médio suave */
+            color: white;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+        }
+
+        /* Conteúdo principal */
+        .main-content {
+            margin-left: 280px;
+            flex: 1;
+            padding: 30px;
+        }
+
+        .header {
+            background: white;
+            padding: 20px 28px;
+            border-radius: 20px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.03);
+            margin-bottom: 28px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border: 1px solid #e2edf2;
+        }
+
+        .header h2 {
+            color: #1e3a4d;
+            font-size: 26px;
+            font-weight: 600;
+            letter-spacing: -0.3px;
+        }
+
+        .user-info {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .user-avatar {
+            width: 44px;
+            height: 44px;
+            border-radius: 50%;
+            background: #7ab7d4;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #0f2b3d;
+            font-weight: 600;
+            font-size: 18px;
+        }
+
+        /* Animações de tela */
+        .screen {
+            display: none;
+            animation: fadeIn 0.4s ease;
+        }
+        .screen.active { display: block; }
+        @keyframes fadeIn { from { opacity:0; transform:translateY(12px); } to { opacity:1; transform:translateY(0); } }
+
+        /* Cards estatísticos (tons suaves de azul) */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 24px;
+            margin-bottom: 30px;
+        }
+
+        .stat-card {
+            background: white;
+            padding: 24px;
+            border-radius: 20px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.04);
+            transition: all 0.2s ease;
+            border: 1px solid #e6edf2;
+            cursor: pointer;
+        }
+
+        .stat-card:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 12px 24px rgba(0, 0, 0, 0.05);
+            border-color: #cbdde6;
+        }
+
+        .stat-card i {
+            font-size: 34px;
+            margin-bottom: 14px;
+            color: #2c5a7a;
+        }
+
+        .stat-card h3 {
+            color: #6f8ea0;
+            font-size: 13px;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-bottom: 8px;
+        }
+
+        .stat-card .number {
+            font-size: 34px;
+            font-weight: 700;
+            color: #1e3a4d;
+        }
+
+        /* Gráfico e alertas */
+        .chart-container, .alerts-container {
+            background: white;
+            padding: 24px;
+            border-radius: 20px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.04);
+            margin-bottom: 28px;
+            border: 1px solid #e6edf2;
+        }
+
+        .chart-container h3, .alerts-container h3 {
+            color: #1e3a4d;
+            font-weight: 600;
+            margin-bottom: 20px;
+            font-size: 18px;
+        }
+
+        .alert-item {
+            padding: 14px;
+            border-left: 4px solid #dc5f5f; /* vermelho suave para atenção */
+            background: #fff7f0;
+            margin-bottom: 12px;
+            border-radius: 12px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        /* Mapa e unidades */
+        #map {
+            height: 440px;
+            border-radius: 20px;
+            margin-bottom: 30px;
+            border: 1px solid #e0eef5;
+        }
+
+        .units-list {
+            background: white;
+            padding: 24px;
+            border-radius: 20px;
+            border: 1px solid #e6edf2;
+        }
+
+        .unit-item {
+            padding: 18px;
+            border: 1px solid #e2edf2;
+            border-radius: 16px;
+            margin-bottom: 16px;
+            transition: 0.2s;
+        }
+        .unit-item:hover { border-color: #b9d0dd; background: #fafdff; }
+
+        /* Estantes */
+        .floor-tabs {
+            display: flex;
+            gap: 12px;
+            margin-bottom: 24px;
+        }
+        .floor-tab {
+            padding: 12px 28px;
+            background: white;
+            border: 1px solid #d0e2ec;
+            border-radius: 40px;
+            cursor: pointer;
+            font-weight: 500;
+            color: #2c5a7a;
+            transition: all 0.2s;
+        }
+        .floor-tab.active {
+            background: #2c5a7a;
+            color: white;
+            border-color: #2c5a7a;
+        }
+        .shelves-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+            gap: 20px;
+            background: white;
+            padding: 24px;
+            border-radius: 20px;
+            border: 1px solid #e6edf2;
+        }
+        .shelf {
+            padding: 28px 12px;
+            background: #eef4f9;
+            border-radius: 16px;
+            text-align: center;
+            cursor: pointer;
+            transition: 0.2s;
+            border: 1px solid #d7e3ec;
+        }
+        .shelf:hover {
+            background: #e2edf5;
+            transform: translateY(-3px);
+        }
+        .shelf-code {
+            font-size: 20px;
+            font-weight: 700;
+            color: #1e3a4d;
+        }
+
+        /* Busca */
+        .search-container {
+            background: white;
+            padding: 28px;
+            border-radius: 20px;
+            border: 1px solid #e6edf2;
+            margin-bottom: 28px;
+        }
+        .search-box {
+            position: relative;
+        }
+        .search-box input {
+            width: 100%;
+            padding: 16px 20px;
+            border: 1px solid #d0e2ec;
+            border-radius: 48px;
+            font-size: 16px;
+            font-family: 'Inter', sans-serif;
+        }
+        .search-box input:focus {
+            outline: none;
+            border-color: #7ab7d4;
+            box-shadow: 0 0 0 3px rgba(122, 183, 212, 0.2);
+        }
+        .search-box button {
+            position: absolute;
+            right: 8px;
+            top: 50%;
+            transform: translateY(-50%);
+            background: #2c5a7a;
+            border: none;
+            padding: 10px 24px;
+            border-radius: 40px;
+            color: white;
+            font-weight: 500;
+            cursor: pointer;
+        }
+        .book-result {
+            background: white;
+            padding: 28px;
+            border-radius: 20px;
+            border-left: 6px solid #2c5a7a;
+        }
+        .location-highlight {
+            background: #eef4f9;
+            padding: 20px;
+            border-radius: 16px;
+            margin: 20px 0;
+        }
+
+        /* Tabelas */
+        .table-container {
+            background: white;
+            padding: 24px;
+            border-radius: 20px;
+            border: 1px solid #e6edf2;
+            overflow-x: auto;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+        thead {
+            background: #f0f6fa;
+            color: #1e3a4d;
+        }
+        th {
+            padding: 16px;
+            text-align: left;
+            font-weight: 600;
+            font-size: 13px;
+        }
+        td {
+            padding: 16px;
+            border-bottom: 1px solid #e9f0f5;
+            color: #2c4b62;
+        }
+        tr:hover td { background: #fafdff; }
+
+        /* Badges */
+        .badge {
+            padding: 5px 12px;
+            border-radius: 40px;
+            font-size: 12px;
+            font-weight: 500;
+        }
+        .badge.success { background: #e1f5e8; color: #2d6a4f; }
+        .badge.warning { background: #fff1e0; color: #bf6f00; }
+        .badge.danger { background: #ffe6e5; color: #b91c1c; }
+        .badge.info { background: #e1f0fa; color: #1e6f9f; }
+
+        /* Botões */
+        .btn {
+            padding: 10px 20px;
+            border-radius: 40px;
+            border: none;
+            font-weight: 500;
+            cursor: pointer;
+            font-family: 'Inter', sans-serif;
+            transition: 0.2s;
+        }
+        .btn-primary {
+            background: #2c5a7a;
+            color: white;
+        }
+        .btn-primary:hover { background: #1e4460; }
+        .btn-success {
+            background: #327a5c;
+            color: white;
+        }
+        .btn-sm {
+            padding: 6px 14px;
+            font-size: 13px;
+        }
+
+        /* Modal */
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 2000;
+            left: 0; top: 0;
+            width: 100%; height: 100%;
+            background: rgba(0,0,0,0.4);
+            backdrop-filter: blur(4px);
+            align-items: center;
+            justify-content: center;
+        }
+        .modal.active { display: flex; }
+        .modal-content {
+            background: white;
+            padding: 32px;
+            border-radius: 32px;
+            max-width: 500px;
+            width: 90%;
+        }
+        .close-modal {
+            background: none;
+            border: none;
+            font-size: 24px;
+            cursor: pointer;
+            color: #6b8ea0;
+        }
+
+        /* Footer */
+        .footer {
+            background: white;
+            padding: 20px;
+            border-radius: 20px;
+            text-align: center;
+            margin-top: 30px;
+            color: #6f8ea0;
+            font-size: 13px;
+            border: 1px solid #e2edf2;
+        }
+
+        /* Responsivo */
+        @media (max-width: 768px) {
+            .sidebar { width: 70px; padding: 12px; }
+            .logo h1, .logo p, .menu-item span { display: none; }
+            .main-content { margin-left: 70px; padding: 20px; }
+            .stats-grid { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+    <aside class="sidebar">
+        <div class="logo">
+            <i class="fas fa-graduation-cap"></i>
+            <h1>SGB Acadêmico</h1>
+            <p>Portal de Gestão</p>
+        </div>
+        <nav>
+            <div class="menu-item active" onclick="showScreen('dashboard')"><i class="fas fa-chart-line"></i><span>Dashboard</span></div>
+            <div class="menu-item" onclick="showScreen('units')"><i class="fas fa-map-marked-alt"></i><span>Unidades</span></div>
+            <div class="menu-item" onclick="showScreen('shelves')"><i class="fas fa-warehouse"></i><span>Mapa de Estantes</span></div>
+            <div class="menu-item" onclick="showScreen('search')"><i class="fas fa-search-location"></i><span>Busca</span></div>
+            <div class="menu-item" onclick="showScreen('loans')"><i class="fas fa-exchange-alt"></i><span>Empréstimos</span></div>
+            <div class="menu-item" onclick="showScreen('logs')"><i class="fas fa-clipboard-list"></i><span>Logs</span></div>
+            <div class="menu-item" onclick="showMFA()"><i class="fas fa-user-shield"></i><span>Segurança</span></div>
+        </nav>
+    </aside>
+
+    <main class="main-content">
+        <header class="header">
+            <h2 id="screen-title">Dashboard</h2>
+            <div class="user-info">
+                <div class="user-avatar">BS</div>
+                <div><strong>Beatriz Santos</strong><br><span style="font-size:12px;">Bibliotecária</span></div>
+            </div>
+        </header>
+
+        <!-- Dashboard -->
+        <div id="dashboard" class="screen active">
+            <div class="stats-grid">
+                <div class="stat-card"><i class="fas fa-book"></i><h3>Total de Livros</h3><div class="number">2.847</div></div>
+                <div class="stat-card"><i class="fas fa-users"></i><h3>Usuários Ativos</h3><div class="number">1.234</div></div>
+                <div class="stat-card"><i class="fas fa-sync-alt"></i><h3>Empréstimos Ativos</h3><div class="number">186</div></div>
+                <div class="stat-card"><i class="fas fa-coins"></i><h3>Multas Pendentes</h3><div class="number">R$ 420</div></div>
+            </div>
+            <div class="chart-container"><h3><i class="fas fa-chart-bar"></i> Empréstimos (últimos 6 meses)</h3><canvas id="loansChart"></canvas></div>
+            <div class="alerts-container"><h3><i class="fas fa-bell"></i> Atrasos</h3>
+                <div class="alert-item"><div><strong>Carlos Mendes</strong> – 1984 (George Orwell)<br><small>Atraso: 7 dias | Multa R$14,00</small></div><span class="badge danger">Atrasado</span></div>
+                <div class="alert-item"><div><strong>Ana Paula Silva</strong> – Dom Casmurro<br><small>Atraso: 3 dias | Multa R$6,00</small></div><span class="badge warning">Atrasado</span></div>
+            </div>
+        </div>
+
+        <!-- Unidades -->
+        <div id="units" class="screen"><div id="map"></div><div class="units-list"><h3>Unidades</h3>
+            <div class="unit-item"><h4><i class="fas fa-building"></i> Biblioteca Central</h4><p>Av. Barão de Mauá, 1500 – Mauá, SP<br>Seg–Sex: 8h–22h | Sáb: 9h–13h</p><button class="btn btn-primary btn-sm" onclick="alert('Visualizar acervo')">Explorar</button></div>
+            <div class="unit-item"><h4><i class="fas fa-building"></i> Campus São Paulo</h4><p>Av. Paulista, 1230 – São Paulo, SP<br>Seg–Sex: 7h–21h | Sáb: 8h–12h</p><button class="btn btn-primary btn-sm" onclick="alert('Visualizar acervo')">Explorar</button></div>
+        </div></div>
+
+        <!-- Mapa de estantes -->
+        <div id="shelves" class="screen">
+            <h3 style="margin-bottom:16px;">Mapa de Estantes – Biblioteca Central</h3>
+            <div class="floor-tabs"><button class="floor-tab active" onclick="showFloor(1,this)">1º Andar</button><button class="floor-tab" onclick="showFloor(2,this)">2º Andar</button><button class="floor-tab" onclick="showFloor(3,this)">3º Andar</button></div>
+            <div id="floor-1" class="floor-content"><div class="shelves-grid"><div class="shelf" onclick="showShelfBooks('E-01','Literatura Brasileira')"><div class="shelf-code">E-01</div><div>Literatura Brasileira</div></div><div class="shelf" onclick="showShelfBooks('E-02','Literatura Estrangeira')"><div class="shelf-code">E-02</div><div>Literatura Estrangeira</div></div><div class="shelf" onclick="showShelfBooks('E-03','Ficção')"><div class="shelf-code">E-03</div><div>Ficção</div></div></div></div>
+            <div id="floor-2" style="display:none;" class="floor-content"><div class="shelves-grid"><div class="shelf" onclick="showShelfBooks('E-07','História')"><div class="shelf-code">E-07</div><div>História</div></div><div class="shelf" onclick="showShelfBooks('E-08','Filosofia')"><div class="shelf-code">E-08</div><div>Filosofia</div></div></div></div>
+            <div id="floor-3" style="display:none;" class="floor-content"><div class="shelves-grid"><div class="shelf" onclick="showShelfBooks('E-13','Ciências')"><div class="shelf-code">E-13</div><div>Ciências</div></div></div></div>
+        </div>
+
+        <!-- Busca -->
+        <div id="search" class="screen">
+            <div class="search-container"><h3>Localizar livro</h3><div class="search-box"><input type="text" id="bookSearch" placeholder="Ex: Dom Casmurro"><button onclick="searchBook()">Buscar</button><div class="autocomplete-items" id="autocompleteList"></div></div></div>
+            <div id="searchResult" style="display:none;"></div>
+        </div>
+
+        <!-- Empréstimos -->
+        <div id="loans" class="screen"><div style="display:flex;justify-content:space-between;margin-bottom:20px;"><h3 style="color:#1e3a4d;">Empréstimos Ativos</h3><button class="btn btn-primary" onclick="alert('Formulário de empréstimo')">Novo Empréstimo</button></div>
+        <div class="table-container"><table><thead><tr><th>ID</th><th>Usuário</th><th>Livro</th><th>Data Empréstimo</th><th>Prevista</th><th>Status</th><th>Multa</th><th>Ações</th></tr></thead><tbody id="loansTable"></tbody></table></div></div>
+
+        <!-- Logs -->
+        <div id="logs" class="screen"><div class="table-container"><h3>Registro de Operações</h3><div><label>Filtro: </label><select id="operationFilter" onchange="filterLogs()"><option value="all">Todos</option><option value="LOGIN">Login</option><option value="CREATE">Cadastro</option><option value="LOAN">Empréstimo</option></select></div><br><table><thead><tr><th>Data</th><th>Usuário</th><th>Operação</th><th>Detalhes</th></tr></thead><tbody id="logsTable"></tbody></table></div></div>
+
+        <div class="footer"><p>FATEC Mauá – Sistema de Gerenciamento de Biblioteca (versão educacional) | Interface baseada na psicologia das cores – tons de azul para confiança e seriedade.</p></div>
+    </main>
+</div>
+
+<!-- Modal -->
+<div id="shelfModal" class="modal"><div class="modal-content"><div style="display:flex;justify-content:space-between;"><h3 id="modalTitle"></h3><button class="close-modal" onclick="closeModal()">&times;</button></div><ul class="book-list" id="modalBookList"></ul></div></div>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+    // Dados simulados
+    const books = [
+        { id:1, title:'Dom Casmurro', author:'Machado de Assis', isbn:'978-85-359-1166-4', available:3, unit:'Biblioteca Central', floor:1, shelf:'E-01' },
+        { id:2, title:'1984', author:'George Orwell', available:2, unit:'Biblioteca Central', floor:1, shelf:'E-02' }
+    ];
+    const users = [{id:1,name:'Carlos Mendes'},{id:2,name:'Ana Paula Silva'}];
+    let loans = [
+        { id:1, userId:1, bookId:2, loanDate:'2026-03-25', dueDate:'2026-04-01', status:'late', fine:14.00 },
+        { id:2, userId:2, bookId:1, loanDate:'2026-04-01', dueDate:'2026-04-05', status:'late', fine:6.00 }
+    ];
+    const allLogs = [
+        { timestamp:'2026-05-07 08:30', user:'Beatriz Santos', operation:'LOGIN', details:'Login bem-sucedido' },
+        { timestamp:'2026-05-07 09:15', user:'Beatriz Santos', operation:'LOAN', details:'Empréstimo #1825' }
+    ];
+    const shelfBooks = { 'E-01':['Dom Casmurro','Memórias Póstumas'], 'E-02':['1984','O Código Da Vinci'] };
+
+    function initChart(){ new Chart(document.getElementById('loansChart'),{ type:'bar', data:{ labels:['Out','Nov','Dez','Jan','Fev','Mar'], datasets:[{ label:'Empréstimos', data:[245,289,312,198,276,324], backgroundColor:'#7ab7d4', borderRadius:8 }] }, options:{ responsive:true, maintainAspectRatio:true, plugins:{ legend:{ display:false } } } }); }
+    function initMap(){ if(window.map) window.map.remove(); window.map = L.map('map').setView([-23.5505,-46.6333],11); L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png').addTo(window.map); L.marker([-23.6674,-46.5814]).addTo(window.map).bindPopup('<b>Biblioteca Central</b><br>Av. Barão de Mauá, 1500'); }
+    function showScreen(screen){ document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active')); document.getElementById(screen).classList.add('active'); if(screen==='units') setTimeout(initMap,100); document.getElementById('screen-title').innerText = {dashboard:'Dashboard',units:'Unidades',shelves:'Mapa de Estantes',search:'Busca',loans:'Empréstimos',logs:'Logs'}[screen]; }
+    function showFloor(floor,btn){ for(let i=1;i<=3;i++){ const f=document.getElementById(`floor-${i}`); if(f)f.style.display='none'; } document.getElementById(`floor-${floor}`).style.display='block'; document.querySelectorAll('.floor-tab').forEach(t=>t.classList.remove('active')); btn.classList.add('active'); }
+    function showShelfBooks(code,desc){ document.getElementById('modalTitle').innerHTML=`Estante ${code} - ${desc}`; const list = shelfBooks[code]||[]; document.getElementById('modalBookList').innerHTML = list.map(b=>`<li><i class="fas fa-book" style="color:#2c5a7a;"></i> ${b} <span class="badge success">Disponível</span></li>`).join(''); document.getElementById('shelfModal').classList.add('active'); }
+    function closeModal(){ document.getElementById('shelfModal').classList.remove('active'); }
+    function searchBook(){ const q = document.getElementById('bookSearch').value.toLowerCase(); const book = books.find(b=>b.title.toLowerCase()===q); const resDiv = document.getElementById('searchResult'); if(book){ resDiv.style.display='block'; resDiv.innerHTML=`<div class="book-result"><h3>${book.title}</h3><p><strong>Autor:</strong> ${book.author}</p><p><strong>Localização:</strong> ${book.unit}, ${book.floor}º andar, estante ${book.shelf}</p><div class="location-highlight">📌 Disponível: ${book.available} exemplares</div><button class="btn btn-primary" onclick="showScreen('shelves'); setTimeout(()=>{ showFloor(${book.floor}, document.querySelectorAll('.floor-tab')[${book.floor-1}]); alert('Estante ${book.shelf}');},300);">Ver no mapa</button></div>`; } else { resDiv.style.display='block'; resDiv.innerHTML='<div class="book-result" style="border-left-color:#b91c1c;"><p>Livro não encontrado.</p></div>'; } }
+    function loadLoansTable(){ const tbody = document.getElementById('loansTable'); tbody.innerHTML = loans.map(l=>{ const user=users.find(u=>u.id===l.userId); const book=books.find(b=>b.id===l.bookId); return `<tr><td>#${l.id}</td><td>${user?.name}</td><td>${book?.title}</td><td>${l.loanDate}</td><td>${l.dueDate}</td><td><span class="badge danger">Atrasado</span></td><td>R$ ${l.fine.toFixed(2)}</td><td><button class="btn btn-success btn-sm" onclick="alert('Devolução registrada. Multa de R$ ${l.fine.toFixed(2)} aplicada.');">Devolver</button></td></tr>`; }).join(''); }
+    function loadLogsTable(f='all'){ const filtered = f==='all' ? allLogs : allLogs.filter(l=>l.operation===f); document.getElementById('logsTable').innerHTML = filtered.map(l=>`<tr><td>${l.timestamp}</td><td>${l.user}</td><td><span class="badge info">${l.operation}</span></td><td>${l.details}</td></tr>`).join(''); }
+    function filterLogs(){ loadLogsTable(document.getElementById('operationFilter').value); }
+    function showMFA(){ alert('Autenticação de dois fatores – código enviado para o e-mail institucional.'); }
+    document.addEventListener('DOMContentLoaded',()=>{ initChart(); loadLoansTable(); loadLogsTable(); });
+</script>
+</body>
+</html>
