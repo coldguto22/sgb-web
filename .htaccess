@@ -1,0 +1,13 @@
+RewriteEngine On
+# Redirecionar para HTTPS (se aplicável)
+# RewriteCond %{HTTPS} off
+# RewriteRule ^(.*)$ https://%{HTTP_HOST}/$1 [R=301,L]
+
+# Impedir acesso a diretórios internos
+RedirectMatch 403 ^/includes/.*$
+RedirectMatch 403 ^/assets/(css|js)/.*\.(php|ini)$
+
+# Se o arquivo ou diretório não existir, redireciona para index.php (útil para rotas amigáveis futuras)
+RewriteCond %{REQUEST_FILENAME} !-f
+RewriteCond %{REQUEST_FILENAME} !-d
+RewriteRule ^(.*)$ index.php [QSA,L]
