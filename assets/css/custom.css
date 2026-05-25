@@ -1,0 +1,12 @@
+:root {
+    --sgb-primary: #0d6efd;
+    --sgb-surface: #ffffff;
+}
+
+body {
+    font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+}
+
+.card {
+    border-radius: 1rem;
+}
