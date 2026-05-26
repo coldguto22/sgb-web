@@ -10,3 +10,9 @@ body {
 .card {
     border-radius: 1rem;
 }
+
+.dashboard-chart {
+    position: relative;
+    height: 280px;
+    width: 100%;
+}

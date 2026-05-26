@@ -82,7 +82,9 @@ $chartValues = json_encode(array_values($datasChart), JSON_UNESCAPED_UNICODE | J
 <div class="card shadow-sm mb-4">
     <div class="card-body">
         <h2 class="h5">Empréstimos nos Últimos 6 Meses</h2>
-        <canvas id="graficoEmprestimos" height="100"></canvas>
+        <div class="dashboard-chart">
+            <canvas id="graficoEmprestimos"></canvas>
+        </div>
     </div>
 </div>
 
