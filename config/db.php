@@ -52,7 +52,7 @@ function getPDO(): PDO
     carregarEnv($arquivoEnv);
 
     $host = env('DB_HOST', 'localhost');
-    $nomeBanco = env('DB_NAME', 'sgb');
+    $nomeBanco = env('DB_NAME', 'biblioteca_sgb_v2');
     $usuario = env('DB_USER', 'root');
     $senha = env('DB_PASS', '');
 

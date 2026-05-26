@@ -133,7 +133,7 @@ $chartValues = json_encode(array_values($datasChart), JSON_UNESCAPED_UNICODE | J
                             <p class="mb-1"><?= htmlspecialchars($unidade['endereco'], ENT_QUOTES, 'UTF-8') ?></p>
                             <p class="mb-1"><?= htmlspecialchars((string) ($unidade['telefone'] ?? ''), ENT_QUOTES, 'UTF-8') ?></p>
                             <p class="mb-3 text-secondary"><?= htmlspecialchars((string) ($unidade['horario_funcionamento'] ?? ''), ENT_QUOTES, 'UTF-8') ?></p>
-                            <a href="/public/mapas.php" class="btn btn-outline-primary btn-sm">Ver Estantes</a>
+                            <a href="/sgb-web/public/mapas.php" class="btn btn-outline-primary btn-sm">Ver Estantes</a>
                         </div>
                     </div>
                 </div>
