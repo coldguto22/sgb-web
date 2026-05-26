@@ -2,6 +2,10 @@
 
 declare(strict_types=1);
 
+if (is_file(__DIR__ . '/../vendor/autoload.php')) {
+    require_once __DIR__ . '/../vendor/autoload.php';
+}
+
 require_once __DIR__ . '/../config/db.php';
 
 function registrarLog(PDO $pdo, string $operacao, ?string $tabela, ?int $registroId, $dadosAnteriores, $dadosNovos): bool

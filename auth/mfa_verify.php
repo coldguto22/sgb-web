@@ -5,6 +5,7 @@ declare(strict_types=1);
 session_start();
 
 require_once __DIR__ . '/../includes/functions.php';
+require_once __DIR__ . '/../vendor/autoload.php';
 
 if (empty($_SESSION['mfa_pendente']) || empty($_SESSION['pre_auth_usuario_id'])) {
     header('Location: /auth/login.php');
@@ -25,7 +26,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $valido = false;
 
         if (class_exists('PHPGangsta_GoogleAuthenticator')) {
-            $ga = new PHPGangsta_GoogleAuthenticator();
+            $ga = new \PHPGangsta_GoogleAuthenticator();
             $valido = $ga->verifyCode((string) $usuario['mfa_secret'], $codigo, 2);
         }
 
