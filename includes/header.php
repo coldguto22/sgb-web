@@ -9,6 +9,21 @@ if (session_status() !== PHP_SESSION_ACTIVE) {
 
 $nomeUsuario = $_SESSION['nome'] ?? 'Usuário';
 $tipoUsuario = $_SESSION['tipo_usuario'] ?? null;
+$scriptAtual = basename((string) ($_SERVER['SCRIPT_NAME'] ?? ''));
+$breadcrumbMap = [
+    'index.php' => ['Dashboard'],
+    'livros.php' => ['Livros'],
+    'usuarios.php' => ['Usuários'],
+    'emprestimos.php' => ['Empréstimos'],
+    'categorias.php' => ['Categorias'],
+    'autores.php' => ['Autores'],
+    'mapas.php' => ['Mapas'],
+    'logs.php' => ['Logs'],
+    'perfil.php' => ['Meu Perfil'],
+    'unidades.php' => ['Unidades, Andares e Estantes'],
+    'relatorios.php' => ['Relatórios'],
+];
+$breadcrumbs = $breadcrumbMap[$scriptAtual] ?? [];
 ?>
 <!doctype html>
 <html lang="pt-BR">
@@ -40,6 +55,8 @@ $tipoUsuario = $_SESSION['tipo_usuario'] ?? null;
                 <li class="nav-item"><a class="nav-link" href="/public/categorias.php">Categorias</a></li>
                 <li class="nav-item"><a class="nav-link" href="/public/autores.php">Autores</a></li>
                 <?php if ($tipoUsuario === 'Bibliotecario'): ?>
+                    <li class="nav-item"><a class="nav-link" href="/public/unidades.php">Unidades</a></li>
+                    <li class="nav-item"><a class="nav-link" href="/public/relatorios.php">Relatórios</a></li>
                     <li class="nav-item"><a class="nav-link" href="/public/mapas.php">Mapas</a></li>
                     <li class="nav-item"><a class="nav-link" href="/public/logs.php">Logs</a></li>
                 <?php endif; ?>
@@ -56,4 +73,19 @@ $tipoUsuario = $_SESSION['tipo_usuario'] ?? null;
         </div>
     </div>
 </nav>
+<?php if ($breadcrumbs): ?>
+<div class="bg-white border-bottom">
+    <div class="container py-2">
+        <nav aria-label="breadcrumb">
+            <ol class="breadcrumb mb-0 small">
+                <li class="breadcrumb-item"><a href="/public/index.php" class="text-decoration-none">Dashboard</a></li>
+                <?php for ($i = 0; $i < count($breadcrumbs) - 1; $i++): ?>
+                    <li class="breadcrumb-item"><?= htmlspecialchars($breadcrumbs[$i], ENT_QUOTES, 'UTF-8') ?></li>
+                <?php endfor; ?>
+                <li class="breadcrumb-item active" aria-current="page"><?= htmlspecialchars($breadcrumbs[count($breadcrumbs) - 1], ENT_QUOTES, 'UTF-8') ?></li>
+            </ol>
+        </nav>
+    </div>
+</div>
+<?php endif; ?>
 <main class="container py-4">
