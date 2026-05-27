@@ -1,10 +1,4 @@
 -- SGB 2.0 - dump final comentado para instalação e deploy
-CREATE DATABASE IF NOT EXISTS biblioteca_sgb_v2
-  CHARACTER SET utf8mb4
-  COLLATE utf8mb4_unicode_ci;
-
-USE biblioteca_sgb_v2;
-
 SET NAMES utf8mb4;
 SET FOREIGN_KEY_CHECKS = 0;
 

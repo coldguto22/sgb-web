@@ -114,6 +114,7 @@ require_once __DIR__ . '/../includes/header.php';
 <script>
 document.addEventListener('DOMContentLoaded', () => {
 	const unidades = <?= json_encode($unidadesMapeadas, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES) ?>;
+	const appBase = window.location.pathname.startsWith('/sgb-web/') ? '/sgb-web' : '';
 	const mapa = L.map('mapa-unidades').setView([-23.55, -46.63], 10);
 	L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19, attribution: '&copy; OpenStreetMap' }).addTo(mapa);
 	const marcadoresUnidades = L.layerGroup().addTo(mapa);
@@ -202,7 +203,7 @@ document.addEventListener('DOMContentLoaded', () => {
 		livrosEstanteLista.innerHTML = '';
 
 		try {
-			const resposta = await fetch(`/api/livros_estante.php?id_estante=${encodeURIComponent(idEstante)}`);
+			const resposta = await fetch(`${appBase}/api/livros_estante.php?id_estante=${encodeURIComponent(idEstante)}`);
 			const dados = await resposta.json();
 			const livros = Array.isArray(dados.data) ? dados.data : [];
 
@@ -309,7 +310,7 @@ document.addEventListener('DOMContentLoaded', () => {
 		canvasEstantes.innerHTML = '<div class="text-secondary p-4">Carregando estantes...</div>';
 
 		try {
-			const resposta = await fetch(`/api/estantes.php?id_unidade=${encodeURIComponent(idUnidade)}`);
+			const resposta = await fetch(`${appBase}/api/estantes.php?id_unidade=${encodeURIComponent(idUnidade)}`);
 			const dados = await resposta.json();
 			dadosAndares = Array.isArray(dados.data) ? dados.data : [];
 			renderizarAndares(idUnidade);
@@ -336,7 +337,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
 		resultadoCep.innerHTML = '<div class="text-secondary">Buscando endereço...</div>';
 		try {
-			const resposta = await fetch(`/api/viacep.php?cep=${encodeURIComponent(cep)}`);
+			const resposta = await fetch(`${appBase}/api/viacep.php?cep=${encodeURIComponent(cep)}`);
 			const dados = await resposta.json();
 
 			if (dados.erro) {
@@ -368,7 +369,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
 		resultadosLocalizacao.innerHTML = '<div class="text-secondary">Buscando localização...</div>';
 		try {
-			const resposta = await fetch(`/api/localizacao.php?q=${encodeURIComponent(termo)}`);
+			const resposta = await fetch(`${appBase}/api/localizacao.php?q=${encodeURIComponent(termo)}`);
 			const dados = await resposta.json();
 			const registros = Array.isArray(dados.data) ? dados.data : [];
 
