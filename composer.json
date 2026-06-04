@@ -1,0 +1,6 @@
+{
+    "require": {
+        "vectorface/googleauthenticator": "^3.4",
+        "endroid/qr-code": "^6.0"
+    }
+}

@@ -234,7 +234,7 @@ unset($_SESSION['mensagem'], $_SESSION['tipo_mensagem']);
 $usuariosAtivos = $pdo->query("SELECT id_usuario, nome, tipo_usuario FROM usuario WHERE status = 'Ativo' ORDER BY nome")->fetchAll(PDO::FETCH_ASSOC);
 $livrosDisponiveis = $pdo->query("SELECT id_livro, titulo, isbn, quantidade_disponivel FROM livro WHERE quantidade_disponivel > 0 ORDER BY titulo")->fetchAll(PDO::FETCH_ASSOC);
 $emprestimos = $pdo->query("SELECT e.id_emprestimo, e.data_emprestimo, e.data_prevista_devolucao, e.data_devolucao_efetiva, e.status, e.valor_multa, e.id_usuario, e.id_livro, u.nome AS usuario_nome, u.tipo_usuario, l.titulo AS livro_titulo, DATEDIFF(e.data_prevista_devolucao, CURDATE()) AS dias_restantes FROM emprestimo e INNER JOIN usuario u ON u.id_usuario = e.id_usuario INNER JOIN livro l ON l.id_livro = e.id_livro ORDER BY FIELD(e.status, 'Ativo', 'Atrasado', 'Finalizado'), e.data_emprestimo DESC")->fetchAll(PDO::FETCH_ASSOC);
-$emprestimosAtrasados = array_values(array_filter($emprestimos, static fn (array $emprestimo): bool => $emprestimo['status'] === 'Atrasado'));
+$emprestimosAtrasados = array_values(array_filter($emprestimos, static fn(array $emprestimo): bool => $emprestimo['status'] === 'Atrasado'));
 
 require_once __DIR__ . '/../includes/header.php';
 ?>
@@ -399,41 +399,37 @@ require_once __DIR__ . '/../includes/header.php';
 					</tr>
 				</thead>
 				<tbody>
-					<?php if (empty($emprestimosAtrasados)): ?>
-						<tr><td colspan="8" class="text-center text-secondary">Nenhum empréstimo atrasado no momento.</td></tr>
-					<?php else: ?>
-						<?php foreach ($emprestimosAtrasados as $emprestimo): ?>
-							<?php
-							$emprestimoData = [
-								'id_emprestimo' => (int) $emprestimo['id_emprestimo'],
-								'usuario_nome' => $emprestimo['usuario_nome'],
-								'livro_titulo' => $emprestimo['livro_titulo'],
-								'data_prevista_devolucao' => $emprestimo['data_prevista_devolucao'],
-								'status' => $emprestimo['status'],
-								'dias_restantes' => $emprestimo['dias_restantes'] !== null ? (int) $emprestimo['dias_restantes'] : null,
-								'valor_multa' => (float) $emprestimo['valor_multa'],
-							];
-							$diasRestantes = (int) $emprestimo['dias_restantes'];
-							$badgeDias = '<span class="badge text-bg-danger">' . abs($diasRestantes) . ' dias atrasado</span>';
-							?>
-							<tr>
-								<td><?= (int) $emprestimo['id_emprestimo'] ?></td>
-								<td><?= htmlspecialchars($emprestimo['usuario_nome'], ENT_QUOTES, 'UTF-8') ?></td>
-								<td><?= htmlspecialchars($emprestimo['livro_titulo'], ENT_QUOTES, 'UTF-8') ?></td>
-								<td><?= formatarData($emprestimo['data_emprestimo']) ?></td>
-								<td><?= formatarData($emprestimo['data_prevista_devolucao']) ?></td>
-								<td><?= $badgeDias ?></td>
-								<td><span class="badge text-bg-danger">Atrasado</span></td>
-								<td>
-									<div class="btn-group btn-group-sm" role="group">
-										<button type="button" class="btn btn-outline-success btn-devolver-emprestimo" data-emprestimo="<?= htmlspecialchars(json_encode($emprestimoData, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES), ENT_QUOTES, 'UTF-8') ?>" data-bs-toggle="modal" data-bs-target="#modalDevolucao">
-											<i class="bi bi-arrow-counterclockwise"></i>
-										</button>
-									</div>
-								</td>
-							</tr>
-						<?php endforeach; ?>
-					<?php endif; ?>
+					<?php foreach ($emprestimosAtrasados as $emprestimo): ?>
+						<?php
+						$emprestimoData = [
+							'id_emprestimo' => (int) $emprestimo['id_emprestimo'],
+							'usuario_nome' => $emprestimo['usuario_nome'],
+							'livro_titulo' => $emprestimo['livro_titulo'],
+							'data_prevista_devolucao' => $emprestimo['data_prevista_devolucao'],
+							'status' => $emprestimo['status'],
+							'dias_restantes' => $emprestimo['dias_restantes'] !== null ? (int) $emprestimo['dias_restantes'] : null,
+							'valor_multa' => (float) $emprestimo['valor_multa'],
+						];
+						$diasRestantes = (int) $emprestimo['dias_restantes'];
+						$badgeDias = '<span class="badge text-bg-danger">' . abs($diasRestantes) . ' dias atrasado</span>';
+						?>
+						<tr>
+							<td><?= (int) $emprestimo['id_emprestimo'] ?></td>
+							<td><?= htmlspecialchars($emprestimo['usuario_nome'], ENT_QUOTES, 'UTF-8') ?></td>
+							<td><?= htmlspecialchars($emprestimo['livro_titulo'], ENT_QUOTES, 'UTF-8') ?></td>
+							<td><?= formatarData($emprestimo['data_emprestimo']) ?></td>
+							<td><?= formatarData($emprestimo['data_prevista_devolucao']) ?></td>
+							<td><?= $badgeDias ?></td>
+							<td><span class="badge text-bg-danger">Atrasado</span></td>
+							<td>
+								<div class="btn-group btn-group-sm" role="group">
+									<button type="button" class="btn btn-outline-success btn-devolver-emprestimo" data-emprestimo="<?= htmlspecialchars(json_encode($emprestimoData, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES), ENT_QUOTES, 'UTF-8') ?>" data-bs-toggle="modal" data-bs-target="#modalDevolucao">
+										<i class="bi bi-arrow-counterclockwise"></i>
+									</button>
+								</div>
+							</td>
+						</tr>
+					<?php endforeach; ?>
 				</tbody>
 			</table>
 		</div>
@@ -477,107 +473,118 @@ require_once __DIR__ . '/../includes/header.php';
 <?php require_once __DIR__ . '/../includes/footer.php'; ?>
 
 <script>
-document.addEventListener('DOMContentLoaded', () => {
-	const formNovoEmprestimo = document.getElementById('formNovoEmprestimo');
-	const selectUsuario = document.getElementById('usuarioEmprestimo');
-	const dataPrevista = document.getElementById('dataPrevistaDevolucao');
-	const filtroStatus = document.getElementById('filtroStatusEmprestimo');
-	const idEmprestimoDevolucao = document.getElementById('idEmprestimoDevolucao');
-	const resumoEmprestimoDevolucao = document.getElementById('resumoEmprestimoDevolucao');
-	const valorMultaDevolucao = document.getElementById('valorMultaDevolucao');
-	const dataDevolucaoEfetiva = document.getElementById('dataDevolucaoEfetiva');
-	const formDevolucao = document.getElementById('formDevolucao');
+	document.addEventListener('DOMContentLoaded', () => {
+		const formNovoEmprestimo = document.getElementById('formNovoEmprestimo');
+		const selectUsuario = document.getElementById('usuarioEmprestimo');
+		const dataPrevista = document.getElementById('dataPrevistaDevolucao');
+		const filtroStatus = document.getElementById('filtroStatusEmprestimo');
+		const idEmprestimoDevolucao = document.getElementById('idEmprestimoDevolucao');
+		const resumoEmprestimoDevolucao = document.getElementById('resumoEmprestimoDevolucao');
+		const valorMultaDevolucao = document.getElementById('valorMultaDevolucao');
+		const dataDevolucaoEfetiva = document.getElementById('dataDevolucaoEfetiva');
+		const formDevolucao = document.getElementById('formDevolucao');
 
-	const formatarDataLocal = (data) => {
-		const ano = data.getFullYear();
-		const mes = String(data.getMonth() + 1).padStart(2, '0');
-		const dia = String(data.getDate()).padStart(2, '0');
-		return `${ano}-${mes}-${dia}`;
-	};
+		const formatarDataLocal = (data) => {
+			const ano = data.getFullYear();
+			const mes = String(data.getMonth() + 1).padStart(2, '0');
+			const dia = String(data.getDate()).padStart(2, '0');
+			return `${ano}-${mes}-${dia}`;
+		};
 
-	const calcularDataPrevistaLocal = (dias) => {
-		const hoje = new Date();
-		hoje.setHours(0, 0, 0, 0);
-		hoje.setDate(hoje.getDate() + Number(dias || 0));
-		return formatarDataLocal(hoje);
-	};
-
-	const atualizarDataPrevista = async () => {
-		if (!selectUsuario.value) {
-			dataPrevista.value = '';
-			return;
-		}
-
-		try {
-			const resposta = await fetch(`/api/tipo_usuario.php?id=${encodeURIComponent(selectUsuario.value)}`);
-			const dados = await resposta.json();
-			dataPrevista.value = calcularDataPrevistaLocal(dados.prazo_dias ?? 7);
-		} catch (error) {
-			dataPrevista.value = calcularDataPrevistaLocal(7);
-		}
-	};
-
-	selectUsuario.addEventListener('change', atualizarDataPrevista);
-	if (selectUsuario.value) {
-		atualizarDataPrevista();
-	}
-
-	formNovoEmprestimo.addEventListener('submit', (event) => {
-		if (!selectUsuario.value || !dataPrevista.value) {
-			event.preventDefault();
-			window.alert('Selecione um usuário e aguarde o cálculo da data prevista.');
-		}
-	});
-
-	const tabelaEmprestimos = $('#tabelaEmprestimos').DataTable({
-		language: { url: 'https://cdn.datatables.net/plug-ins/1.13.7/i18n/pt-BR.json' },
-		pageLength: 10,
-		order: [[3, 'desc']],
-	});
-
-	const tabelaEmprestimosAtrasados = $('#tabelaEmprestimosAtrasados').DataTable({
-		language: { url: 'https://cdn.datatables.net/plug-ins/1.13.7/i18n/pt-BR.json' },
-		pageLength: 10,
-		order: [[3, 'desc']],
-	});
-
-	filtroStatus.addEventListener('change', () => {
-		if (filtroStatus.value) {
-			tabelaEmprestimos.column(6).search(`^${filtroStatus.value}$`, true, false).draw();
-		} else {
-			tabelaEmprestimos.column(6).search('').draw();
-		}
-	});
-
-	document.querySelectorAll('[data-bs-toggle="tab"]').forEach((tab) => {
-		tab.addEventListener('shown.bs.tab', () => {
-			tabelaEmprestimos.columns.adjust();
-			tabelaEmprestimosAtrasados.columns.adjust();
-		});
-	});
-
-	document.querySelectorAll('.btn-devolver-emprestimo').forEach((button) => {
-		button.addEventListener('click', () => {
-			const emprestimo = JSON.parse(button.dataset.emprestimo);
-			const prevista = new Date(`${emprestimo.data_prevista_devolucao}T00:00:00`);
+		const calcularDataPrevistaLocal = (dias) => {
 			const hoje = new Date();
 			hoje.setHours(0, 0, 0, 0);
-			prevista.setHours(0, 0, 0, 0);
-			const diasAtraso = Math.max(0, Math.floor((hoje - prevista) / 86400000));
-			const multa = Math.min(diasAtraso * 2, 50);
+			hoje.setDate(hoje.getDate() + Number(dias || 0));
+			return formatarDataLocal(hoje);
+		};
 
-			idEmprestimoDevolucao.value = emprestimo.id_emprestimo;
-			resumoEmprestimoDevolucao.innerHTML = `<strong>${emprestimo.usuario_nome}</strong> • ${emprestimo.livro_titulo}<br>Data prevista: ${emprestimo.data_prevista_devolucao}`;
-			valorMultaDevolucao.value = multa.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
-			dataDevolucaoEfetiva.value = formatarDataLocal(hoje);
+		const atualizarDataPrevista = async () => {
+			if (!selectUsuario.value) {
+				dataPrevista.value = '';
+				return;
+			}
+
+			try {
+				const resposta = await fetch(`/api/tipo_usuario.php?id=${encodeURIComponent(selectUsuario.value)}`);
+				const dados = await resposta.json();
+				dataPrevista.value = calcularDataPrevistaLocal(dados.prazo_dias ?? 7);
+			} catch (error) {
+				dataPrevista.value = calcularDataPrevistaLocal(7);
+			}
+		};
+
+		selectUsuario.addEventListener('change', atualizarDataPrevista);
+		if (selectUsuario.value) {
+			atualizarDataPrevista();
+		}
+
+		formNovoEmprestimo.addEventListener('submit', (event) => {
+			if (!selectUsuario.value || !dataPrevista.value) {
+				event.preventDefault();
+				window.alert('Selecione um usuário e aguarde o cálculo da data prevista.');
+			}
+		});
+
+		const tabelaEmprestimos = $('#tabelaEmprestimos').DataTable({
+			language: {
+				url: 'https://cdn.datatables.net/plug-ins/1.13.7/i18n/pt-BR.json'
+			},
+			pageLength: 10,
+			order: [
+				[3, 'desc']
+			],
+		});
+
+		const tabelaEmprestimosAtrasados = $('#tabelaEmprestimosAtrasados').DataTable({
+			language: {
+				url: 'https://cdn.datatables.net/plug-ins/1.13.7/i18n/pt-BR.json'
+			},
+			pageLength: 10,
+			order: [
+				[3, 'desc']
+			],
+		});
+
+		filtroStatus.addEventListener('change', () => {
+			if (filtroStatus.value) {
+				tabelaEmprestimos.column(6).search(`^${filtroStatus.value}$`, true, false).draw();
+			} else {
+				tabelaEmprestimos.column(6).search('').draw();
+			}
+		});
+
+		document.querySelectorAll('[data-bs-toggle="tab"]').forEach((tab) => {
+			tab.addEventListener('shown.bs.tab', () => {
+				tabelaEmprestimos.columns.adjust();
+				tabelaEmprestimosAtrasados.columns.adjust();
+			});
+		});
+
+		document.querySelectorAll('.btn-devolver-emprestimo').forEach((button) => {
+			button.addEventListener('click', () => {
+				const emprestimo = JSON.parse(button.dataset.emprestimo);
+				const prevista = new Date(`${emprestimo.data_prevista_devolucao}T00:00:00`);
+				const hoje = new Date();
+				hoje.setHours(0, 0, 0, 0);
+				prevista.setHours(0, 0, 0, 0);
+				const diasAtraso = Math.max(0, Math.floor((hoje - prevista) / 86400000));
+				const multa = Math.min(diasAtraso * 2, 50);
+
+				idEmprestimoDevolucao.value = emprestimo.id_emprestimo;
+				resumoEmprestimoDevolucao.innerHTML = `<strong>${emprestimo.usuario_nome}</strong> • ${emprestimo.livro_titulo}<br>Data prevista: ${emprestimo.data_prevista_devolucao}`;
+				valorMultaDevolucao.value = multa.toLocaleString('pt-BR', {
+					style: 'currency',
+					currency: 'BRL'
+				});
+				dataDevolucaoEfetiva.value = formatarDataLocal(hoje);
+			});
+		});
+
+		formDevolucao.addEventListener('submit', (event) => {
+			if (!idEmprestimoDevolucao.value) {
+				event.preventDefault();
+				window.alert('Selecione um empréstimo para devolver.');
+			}
 		});
 	});
-
-	formDevolucao.addEventListener('submit', (event) => {
-		if (!idEmprestimoDevolucao.value) {
-			event.preventDefault();
-			window.alert('Selecione um empréstimo para devolver.');
-		}
-	});
-});
 </script>

@@ -7,6 +7,8 @@ session_start();
 require_once __DIR__ . '/../includes/functions.php';
 require_once __DIR__ . '/../vendor/autoload.php';
 
+use Vectorface\GoogleAuthenticator;
+
 if (empty($_SESSION['mfa_pendente']) || empty($_SESSION['pre_auth_usuario_id'])) {
     header('Location: /auth/login.php');
     exit;
@@ -23,12 +25,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $usuario = $stmt->fetch();
 
     if ($usuario && !empty($usuario['mfa_secret'])) {
-        $valido = false;
-
-        if (class_exists('PHPGangsta_GoogleAuthenticator')) {
-            $ga = new \PHPGangsta_GoogleAuthenticator();
-            $valido = $ga->verifyCode((string) $usuario['mfa_secret'], $codigo, 2);
-        }
+        $ga = new GoogleAuthenticator();
+        $valido = $ga->verifyCode((string) $usuario['mfa_secret'], $codigo, 2);
 
         if ($valido) {
             session_regenerate_id(true);
